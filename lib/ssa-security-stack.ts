@@ -12,7 +12,7 @@ export class SSASecurityStack extends Stack {
   constructor(scope: Construct, id: string, props: SecurityStackProps) {
     super(scope, id, props);
 
-    // Create IAM Role for EC2 Tasks
+    // Create IAM Role for EC2.
     this.roles.ec2 = new Role(this, "SSAEC2Role", {
       assumedBy: new ServicePrincipal("ecs-tasks.amazonaws.com"),
       managedPolicies: [

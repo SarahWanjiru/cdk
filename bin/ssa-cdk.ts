@@ -5,6 +5,8 @@ import { SSANetworkStack } from "../lib/ssa-network-stack";
 import { SSADatabaseStack } from "../lib/ssa-database-stack";
 import { SSACacheStack } from "../lib/ssa-cache-stack";
 import { SSACICDStack } from "../lib/ssa-cicd-stack";
+import { SSASecurityStack } from "../lib/ssa-security-stack";
+import { SSAComputeStack } from "../lib/ssa-compute-stack";
 
 // Create an instance of the app.
 const app = new App();
@@ -22,6 +24,9 @@ const { vpc } = new SSANetworkStack(app, "SSA-Network-Stack", {
   env,
 });
 
+// Create the security (roles and permissions) stack.
+const { roles } = new SSASecurityStack(app, "SSA-Security-Stack");
+
 // Create the database stack.
 new SSADatabaseStack(app, "SSA-Database-Stack", {
   user: process.env.MYSQL_USER,
@@ -31,10 +36,10 @@ new SSADatabaseStack(app, "SSA-Database-Stack", {
 });
 
 // Create the cache stack.
-new SSACacheStack(app, "SSA-Cache-Stack", {
-  vpc,
-  env,
-});
+new SSACacheStack(app, "SSA-Cache-Stack", { vpc, env });
+
+// Create the cache stack.
+new SSAComputeStack(app, "SSA-Compute-Stack", { vpc, roles, env });
 
 // Create the CI/CD stack.
 new SSACICDStack(app, "SSA-CICD-Stack", {
