@@ -2,6 +2,7 @@
 import { App } from "aws-cdk-lib";
 import "source-map-support/register";
 import { SSANetworkStack } from "../lib/ssa-network-stack";
+import { SSADatabaseStack } from "../lib/ssa-database-stack";
 
 // Create an instance of the app.
 const app = new App();
@@ -12,9 +13,17 @@ const env = {
   region: process.env.CDK_DEFAULT_REGION,
 };
 
-// Create the networking stack
+// Create the networking stack.
 const { vpc } = new SSANetworkStack(app, "SSANetworkStack", {
   domainName: "somasiriafrika.tech",
   subdomains: ["ai", "portal", "app", "safeguarding"],
+  env,
+});
+
+// Create the database stack.
+new SSADatabaseStack(app, "SSADatabaseStack", {
+  user: process.env.MYSQL_USER,
+  password: process.env.MYSQL_PASSWORD,
+  vpc,
   env,
 });
