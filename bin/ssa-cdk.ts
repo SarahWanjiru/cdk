@@ -16,14 +16,14 @@ const env = {
 };
 
 // Create the networking stack.
-const { vpc } = new SSANetworkStack(app, "SSANetworkStack", {
+const { vpc } = new SSANetworkStack(app, "SSA-Network-Stack", {
   domainName: "somasiriafrika.tech",
   subdomains: ["ai", "portal", "app", "safeguarding"],
   env,
 });
 
 // Create the database stack.
-new SSADatabaseStack(app, "SSADatabaseStack", {
+new SSADatabaseStack(app, "SSA-Database-Stack", {
   user: process.env.MYSQL_USER,
   password: process.env.MYSQL_PASSWORD,
   vpc,
@@ -31,13 +31,13 @@ new SSADatabaseStack(app, "SSADatabaseStack", {
 });
 
 // Create the cache stack.
-new SSACacheStack(app, "SSACacheStack", {
+new SSACacheStack(app, "SSA-Cache-Stack", {
   vpc,
   env,
 });
 
 // Create the CI/CD stack.
-new SSACICDStack(app, "SSACICDStack", {
+new SSACICDStack(app, "SSA-CICD-Stack", {
   repoOwner: "Siri-The-Brand",
   repoName: "ssa-cdk",
   branch: "main",
