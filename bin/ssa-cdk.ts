@@ -4,6 +4,7 @@ import "source-map-support/register";
 import { SSANetworkStack } from "../lib/ssa-network-stack";
 import { SSADatabaseStack } from "../lib/ssa-database-stack";
 import { SSACacheStack } from "../lib/ssa-cache-stack";
+import { SSACICDStack } from "../lib/ssa-cicd-stack";
 
 // Create an instance of the app.
 const app = new App();
@@ -33,4 +34,12 @@ new SSADatabaseStack(app, "SSADatabaseStack", {
 new SSACacheStack(app, "SSACacheStack", {
   vpc,
   env,
+});
+
+// Create the CI/CD stack.
+new SSACICDStack(app, "SSACICDStack", {
+  repoOwner: "Siri-The-Brand",
+  repoName: "ssa-cdk",
+  branch: "main",
+  awsAccountId: process.env.CDK_DEFAULT_ACCOUNT,
 });
