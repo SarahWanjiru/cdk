@@ -3,6 +3,7 @@ import { App } from "aws-cdk-lib";
 import "source-map-support/register";
 import { SSANetworkStack } from "../lib/ssa-network-stack";
 import { SSADatabaseStack } from "../lib/ssa-database-stack";
+import { SSACacheStack } from "../lib/ssa-cache-stack";
 
 // Create an instance of the app.
 const app = new App();
@@ -24,6 +25,12 @@ const { vpc } = new SSANetworkStack(app, "SSANetworkStack", {
 new SSADatabaseStack(app, "SSADatabaseStack", {
   user: process.env.MYSQL_USER,
   password: process.env.MYSQL_PASSWORD,
+  vpc,
+  env,
+});
+
+// Create the cache stack.
+new SSACacheStack(app, "SSACacheStack", {
   vpc,
   env,
 });
