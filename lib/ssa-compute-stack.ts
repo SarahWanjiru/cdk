@@ -5,51 +5,56 @@ import {
   InstanceSize,
   InstanceType,
   MachineImage,
+  SecurityGroup,
   Vpc,
 } from "aws-cdk-lib/aws-ec2";
-import { Role } from "aws-cdk-lib/aws-iam";
 import { Construct } from "constructs";
 
 interface ComputeStackProps extends StackProps {
   vpc: Vpc;
-  roles: Record<string, Role>;
+  publicSecurityGroup: SecurityGroup;
+  privateSecurityGroup: SecurityGroup;
 }
 
 export class SSAComputeStack extends Stack {
-  public readonly instances: {
-    ai: Instance;
-    erp: Instance;
-    wordpress: Instance;
-  };
-
   constructor(scope: Construct, id: string, props: ComputeStackProps) {
     super(scope, id, props);
 
-    this.instances.wordpress = new Instance(this, "SSAWordPressEC2Instance", {
+    new Instance(this, "AI-Instance", {
+      machineImage: MachineImage.latestAmazonLinux2023(),
       instanceType: InstanceType.of(
-        InstanceClass.BURSTABLE2,
+        InstanceClass.BURSTABLE3,
         InstanceSize.MICRO
       ),
-      machineImage: MachineImage.latestAmazonLinux2023(),
       vpc: props.vpc,
+      vpcSubnets: { subnets: props.vpc.publicSubnets },
+      associatePublicIpAddress: true,
+      securityGroup: props.publicSecurityGroup,
     });
 
-    this.instances.ai = new Instance(this, "SSAAIEC2Instance", {
-      instanceType: InstanceType.of(
-        InstanceClass.BURSTABLE2,
-        InstanceSize.MICRO
-      ),
+    // Create the ERP instance.
+    new Instance(this, "ERP-Instance", {
       machineImage: MachineImage.latestAmazonLinux2023(),
+      instanceType: InstanceType.of(
+        InstanceClass.BURSTABLE3,
+        InstanceSize.MEDIUM
+      ),
       vpc: props.vpc,
+      vpcSubnets: { subnets: props.vpc.publicSubnets },
+      associatePublicIpAddress: true,
+      securityGroup: props.publicSecurityGroup,
     });
 
-    this.instances.erp = new Instance(this, "SSAERPEC2Instance", {
+    new Instance(this, "Web-Instance", {
+      machineImage: MachineImage.latestAmazonLinux2023(),
       instanceType: InstanceType.of(
-        InstanceClass.BURSTABLE2,
+        InstanceClass.BURSTABLE3,
         InstanceSize.MICRO
       ),
-      machineImage: MachineImage.latestAmazonLinux2023(),
       vpc: props.vpc,
+      vpcSubnets: { subnets: props.vpc.publicSubnets },
+      associatePublicIpAddress: true,
+      securityGroup: props.publicSecurityGroup,
     });
   }
 }
