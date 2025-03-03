@@ -16,7 +16,7 @@ import { RetentionDays } from "aws-cdk-lib/aws-logs";
 
 interface ECSStackProps extends StackProps {
   vpc: Vpc;
-  image: string;
+  repository: Repository;
 }
 
 export class SSAECSStack extends Stack {
@@ -26,13 +26,6 @@ export class SSAECSStack extends Stack {
 
   constructor(scope: Construct, id: string, props: ECSStackProps) {
     super(scope, id, props);
-
-    // Connect to the repository
-    const repository = Repository.fromRepositoryArn(
-      this,
-      "SSA-ECR-Repository",
-      `arn:aws:ecr:${props.env?.region}:${props.env?.account}:repository/ssa-core`
-    );
 
     // Create a Fargate task definition
     this.taskDefinition = new FargateTaskDefinition(
@@ -68,7 +61,7 @@ export class SSAECSStack extends Stack {
     const container = this.taskDefinition.addContainer(
       "SSA-Fargate-Container",
       {
-        image: ContainerImage.fromEcrRepository(repository, "latest"),
+        image: ContainerImage.fromEcrRepository(props.repository, "latest"),
         memoryLimitMiB: 512,
         // Environment variables for FastAPI
         environment: {},
