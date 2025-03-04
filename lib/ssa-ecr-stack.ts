@@ -9,7 +9,7 @@ export class SSAECRStack extends Stack {
     super(scope, id, props);
 
     // Create an ECR repository
-    this.repository = new Repository(this, "SSA-ECR-Repository", {
+    this.repository = new Repository(this, "SSA-CORE-ECR-Repository", {
       repositoryName: "ssa-core",
       imageScanOnPush: true,
       lifecycleRules: [
