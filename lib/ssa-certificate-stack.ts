@@ -16,8 +16,6 @@ export class SSACertificateStack extends Stack {
   constructor(scope: Construct, id: string, props: CertificateStackProps) {
     super(scope, id, props);
 
-    // Create an SSL certificate with email validation;
-    // (since we're using CloudFlare) for each subdomain.
     props.subdomains.forEach((subdomain) => {
       this.certificates = {
         ...this.certificates,
