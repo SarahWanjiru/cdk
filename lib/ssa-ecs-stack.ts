@@ -5,9 +5,6 @@ import {
   TaskDefinition,
   FargateTaskDefinition,
   FargateService,
-  ContainerImage,
-  LogDrivers,
-  Protocol,
 } from "aws-cdk-lib/aws-ecs";
 import {
   ApplicationLoadBalancer,
@@ -16,7 +13,6 @@ import {
 import { PolicyStatement, Effect } from "aws-cdk-lib/aws-iam";
 import { Repository } from "aws-cdk-lib/aws-ecr";
 import { Vpc, SecurityGroup, Peer, Port } from "aws-cdk-lib/aws-ec2";
-import { RetentionDays } from "aws-cdk-lib/aws-logs";
 
 interface ECSStackProps extends StackProps {
   vpc: Vpc;
@@ -58,34 +54,6 @@ export class SSAECSStack extends Stack {
         resources: ["*"],
       })
     );
-
-    // Add container to the task definition
-    const container = this.taskDefinition.addContainer(
-      "SSA-Core-Fargate-Container",
-      {
-        containerName: "ssa-core-container",
-        image: ContainerImage.fromEcrRepository(props.repository, "latest"),
-        memoryLimitMiB: 512,
-        environment: {
-          MONGODB_HOST: this.node.tryGetContext("mongodb_host"),
-          MONGODB_PORT: this.node.tryGetContext("mongodb_port"),
-          MONGODB_USERNAME: this.node.tryGetContext("mongodb_username"),
-          MONGODB_PASSWORD: this.node.tryGetContext("mongodb_password"),
-          MONGODB_DATABASE: this.node.tryGetContext("mongodb_database"),
-        },
-        logging: LogDrivers.awsLogs({
-          streamPrefix: "ssa-core-fargate-container",
-          logRetention: RetentionDays.ONE_WEEK,
-        }),
-      }
-    );
-
-    // FastAPI typically uses port 8000
-    container.addPortMappings({
-      containerPort: 8000,
-      hostPort: 8000,
-      protocol: Protocol.TCP,
-    });
 
     // Create an ECS cluster
     this.cluster = new Cluster(this, "SSA-Core-ECS-Cluster", {
