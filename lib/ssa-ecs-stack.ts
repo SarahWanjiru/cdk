@@ -1,4 +1,4 @@
-import { Stack, StackProps, Duration } from "aws-cdk-lib";
+import { Stack, StackProps, CfnOutput, Duration } from "aws-cdk-lib";
 import { Construct } from "constructs";
 import {
   Cluster,
@@ -9,9 +9,10 @@ import {
   LogDrivers,
   Protocol,
 } from "aws-cdk-lib/aws-ecs";
+import { ApplicationLoadBalancer } from "aws-cdk-lib/aws-elasticloadbalancingv2";
 import { PolicyStatement, Effect } from "aws-cdk-lib/aws-iam";
 import { Repository } from "aws-cdk-lib/aws-ecr";
-import { Vpc } from "aws-cdk-lib/aws-ec2";
+import { Vpc, SecurityGroup, Peer, Port } from "aws-cdk-lib/aws-ec2";
 import { RetentionDays } from "aws-cdk-lib/aws-logs";
 
 interface ECSStackProps extends StackProps {
@@ -20,9 +21,10 @@ interface ECSStackProps extends StackProps {
 }
 
 export class SSAECSStack extends Stack {
-  public readonly cluster: Cluster;
   public readonly taskDefinition: TaskDefinition;
+  public readonly cluster: Cluster;
   public readonly service: FargateService;
+  public readonly loadBalancer: ApplicationLoadBalancer;
 
   constructor(scope: Construct, id: string, props: ECSStackProps) {
     super(scope, id, props);
@@ -30,7 +32,7 @@ export class SSAECSStack extends Stack {
     // Create a Fargate task definition
     this.taskDefinition = new FargateTaskDefinition(
       this,
-      "SSA-ECS-TaskDefinition",
+      "SSA-Core-ECS-TaskDefinition",
       {
         memoryLimitMiB: 512,
         cpu: 256,
@@ -53,20 +55,13 @@ export class SSAECSStack extends Stack {
       })
     );
 
-    // Create an ECS cluster
-    this.cluster = new Cluster(this, "SSA-ECS-Cluster", {
-      vpc: props.vpc,
-      clusterName: "ssa-core-cluster",
-    });
-
     // Add container to the task definition
     const container = this.taskDefinition.addContainer(
-      "SSA-Fargate-Container",
+      "SSA-Core-Fargate-Container",
       {
         containerName: "ssa-core-container",
         image: ContainerImage.fromEcrRepository(props.repository, "latest"),
         memoryLimitMiB: 512,
-        // Environment variables from CDK context or environment variables
         environment: {
           MONGODB_HOST: this.node.tryGetContext("mongodb_host"),
           MONGODB_PORT: this.node.tryGetContext("mongodb_port"),
@@ -75,7 +70,7 @@ export class SSAECSStack extends Stack {
           MONGODB_DATABASE: this.node.tryGetContext("mongodb_database"),
         },
         logging: LogDrivers.awsLogs({
-          streamPrefix: "ssa-core-fargate",
+          streamPrefix: "ssa-core-fargate-container",
           logRetention: RetentionDays.ONE_WEEK,
         }),
       }
@@ -88,13 +83,69 @@ export class SSAECSStack extends Stack {
       protocol: Protocol.TCP,
     });
 
+    // Create an ECS cluster
+    this.cluster = new Cluster(this, "SSA-Core-ECS-Cluster", {
+      vpc: props.vpc,
+      clusterName: "ssa-core-cluster",
+    });
+
     // Create a Fargate service
-    this.service = new FargateService(this, "SSA-ECS-Service", {
+    this.service = new FargateService(this, "SSA-CORE-ECS-Service", {
+      serviceName: "ssa-core-service",
       cluster: this.cluster,
       taskDefinition: this.taskDefinition,
       desiredCount: 1,
       assignPublicIp: true,
-      serviceName: "ssa-core-service",
+      circuitBreaker: { enable: true, rollback: true },
+    });
+
+    // Create a security group for the load balancer
+    const albSecurityGroup = new SecurityGroup(
+      this,
+      "SSA-Core-ALB-SecurityGroup",
+      {
+        vpc: props.vpc,
+        description: "Security group for the application load balancer",
+        allowAllOutbound: true,
+      }
+    );
+
+    // Allow HTTP traffic from anywhere
+    albSecurityGroup.addIngressRule(
+      Peer.anyIpv4(),
+      Port.tcp(80),
+      "Allow HTTP traffic from anywhere"
+    );
+
+    // Create the load balancer
+    this.loadBalancer = new ApplicationLoadBalancer(this, "SSA-Core-ALB", {
+      vpc: props.vpc,
+      internetFacing: true,
+      securityGroup: albSecurityGroup,
+    });
+
+    // Add a listener
+    const listener = this.loadBalancer.addListener(
+      "SSA-Core-ALB-PublicListener",
+      { port: 80, open: true }
+    );
+
+    // Add the service to the load balancer target group
+    listener.addTargets("SSA-Core-ALB-Target", {
+      port: 8000,
+      targets: [this.service],
+      healthCheck: {
+        path: "/",
+        interval: Duration.seconds(30),
+        timeout: Duration.seconds(5),
+      },
+    });
+
+    // Output the load balancer URL
+    new CfnOutput(this, "SSA-CORE-ALB-URL", {
+      value: `http://${this.loadBalancer.loadBalancerDnsName}`,
+      description: "URL to access the SSA Core service",
+      exportName: "ssa-core-endpoint",
     });
   }
 }
