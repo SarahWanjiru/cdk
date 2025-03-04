@@ -13,7 +13,7 @@ export class SSANetworkStack extends Stack {
     // Create VPC.
     this.vpc = new Vpc(this, "SSA-VPC", {
       ipAddresses: IpAddresses.cidr("10.0.0.0/16"),
-      maxAzs: 1,
+      maxAzs: 2,
       subnetConfiguration: [
         {
           cidrMask: 24,
