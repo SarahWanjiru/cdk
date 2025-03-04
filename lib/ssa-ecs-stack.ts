@@ -40,8 +40,9 @@ export class SSAECSStack extends Stack {
       this,
       "SSA-Core-ECS-TaskDefinition",
       {
-        memoryLimitMiB: 512,
+        family: "ssa-core-task-definition",
         cpu: 256,
+        memoryLimitMiB: 512,
       }
     );
 
