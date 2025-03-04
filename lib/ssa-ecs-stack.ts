@@ -42,6 +42,8 @@ export class SSAECSStack extends Stack {
       new PolicyStatement({
         effect: Effect.ALLOW,
         actions: [
+          "ssm:GetParameters",
+          "ssm:GetParameter",
           "ecr:GetAuthorizationToken",
           "ecr:BatchCheckLayerAvailability",
           "ecr:GetDownloadUrlForLayer",
@@ -61,20 +63,23 @@ export class SSAECSStack extends Stack {
     const container = this.taskDefinition.addContainer(
       "SSA-Fargate-Container",
       {
+        containerName: "ssa-core-container",
         image: ContainerImage.fromEcrRepository(props.repository, "latest"),
         memoryLimitMiB: 512,
-        // Environment variables for FastAPI
-        environment: {},
+        // Environment variables from CDK context or environment variables
+        environment: {
+          MONGODB_HOST: this.node.tryGetContext("mongodb_host"),
+          MONGODB_PORT: this.node.tryGetContext("mongodb_port"),
+          MONGODB_USERNAME: this.node.tryGetContext("mongodb_username"),
+          MONGODB_PASSWORD: this.node.tryGetContext("mongodb_password"),
+          MONGODB_DATABASE: this.node.tryGetContext("mongodb_database"),
+        },
         logging: LogDrivers.awsLogs({
           streamPrefix: "ssa-core-fargate",
           logRetention: RetentionDays.ONE_WEEK,
         }),
-        // FastAPI health check endpoint
         healthCheck: {
-          command: [
-            "CMD-SHELL",
-            "curl -f http://localhost:8000/health || exit 1",
-          ],
+          command: ["CMD-SHELL", "curl -f http://localhost:8000 || exit 1"],
           interval: Duration.seconds(30),
           timeout: Duration.seconds(5),
           retries: 3,
@@ -86,7 +91,7 @@ export class SSAECSStack extends Stack {
     // FastAPI typically uses port 8000
     container.addPortMappings({
       containerPort: 8000,
-      hostPort: 8000,
+      hostPort: 80,
       protocol: Protocol.TCP,
     });
 
