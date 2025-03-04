@@ -69,8 +69,8 @@ export class SSAECSStack extends Stack {
           MONGODB_DATABASE: this.node.tryGetContext("mongodb_database"),
         },
         logging: LogDrivers.awsLogs({
+          logRetention: RetentionDays.TWO_WEEKS,
           streamPrefix: "ssa-core-fargate-container",
-          logRetention: RetentionDays.ONE_WEEK,
         }),
       }
     );
@@ -86,16 +86,17 @@ export class SSAECSStack extends Stack {
     this.cluster = new Cluster(this, "SSA-Core-ECS-Cluster", {
       vpc: props.vpc,
       clusterName: "ssa-core-cluster",
+      containerInsights: true,
     });
 
     // Create a Fargate service
-    this.service = new FargateService(this, "SSA-CORE-ECS-Service", {
+    this.service = new FargateService(this, "SSA-Core-ECS-Service", {
       serviceName: "ssa-core-service",
       cluster: this.cluster,
       taskDefinition: this.taskDefinition,
       desiredCount: 1,
       assignPublicIp: true,
-      circuitBreaker: { enable: true, rollback: true },
+      // circuitBreaker: { enable: true, rollback: true },
     });
   }
 }

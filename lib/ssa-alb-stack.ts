@@ -1,5 +1,10 @@
 import { Construct } from "constructs";
-import { CfnOutput, Duration, Stack, StackProps } from "aws-cdk-lib";
+import {
+  // CfnOutput,
+  Duration,
+  Stack,
+  StackProps,
+} from "aws-cdk-lib";
 import { Peer, Port, SecurityGroup, Vpc } from "aws-cdk-lib/aws-ec2";
 import {
   ApplicationLoadBalancer,
@@ -95,18 +100,18 @@ export class SSAALBStack extends Stack {
         port: 8000,
         targets: [service],
         healthCheck: {
-          path: "/health",
+          path: "/",
           interval: Duration.seconds(30),
           timeout: Duration.seconds(5),
         },
       });
 
       // Output the load balancer URL
-      new CfnOutput(this, `SSA-${name.toUpperCase()}-ALB-URL`, {
-        value: loadBalancer.loadBalancerDnsName,
-        description: `ALB DNS name to use as CNAME target in CloudFlare for SSA ${name.toUpperCase()} endpoint`,
-        exportName: `ssa-${name}-endpoint`,
-      });
+      //   new CfnOutput(this, `SSA-${name.toUpperCase()}-ALB-URL`, {
+      //     value: loadBalancer.loadBalancerDnsName,
+      //     description: `ALB DNS name to use as CNAME target in CloudFlare for SSA ${name.toUpperCase()} endpoint`,
+      //     exportName: `ssa-${name}-endpoint`,
+      //   });
     });
   }
 }

@@ -2,11 +2,11 @@
 import "source-map-support/register";
 import { App } from "aws-cdk-lib";
 
+import { SSACertificateStack } from "../lib/ssa-certificate-stack";
+import { SSAS3Stack } from "../lib/ssa-s3-stack";
 import { SSAVPCStack } from "../lib/ssa-vpc-stack";
 import { SSAECRStack } from "../lib/ssa-ecr-stack";
 import { SSAECSStack } from "../lib/ssa-ecs-stack";
-// import { SSAS3Stack } from "../lib/ssa-s3-stack";
-import { SSACertificateStack } from "../lib/ssa-certificate-stack";
 import { SSAALBStack } from "../lib/ssa-alb-stack";
 
 // Create an instance of the app.
@@ -22,14 +22,14 @@ const env = {
 const { certificates } = new SSACertificateStack(app, "SSA-Certificate-Stack", {
   env,
   domain: "somasiriafrika.tech",
-  subdomains: ["ai"],
+  subdomains: ["ai", "portal", "api", "app"],
 });
+
+// Create the S3 bucket stack.
+new SSAS3Stack(app, "SSA-S3-Stack", { env, buckets: ["ssa-api-deployments"] });
 
 // Create the VPC stack.
 const { vpc } = new SSAVPCStack(app, "SSA-VPC-Stack", { env });
-
-// Create the S3 bucket stack.
-// new SSAS3Stack(app, "SSA-S3-Stack", { env, buckets: ["ssa-api"] });
 
 // Create the ECR repository stack
 const { repository } = new SSAECRStack(app, "SSA-ECR-Stack", { env });
