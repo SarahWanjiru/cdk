@@ -91,7 +91,7 @@ export class SSAECSStack extends Stack {
     // FastAPI typically uses port 8000
     container.addPortMappings({
       containerPort: 8000,
-      hostPort: 80,
+      hostPort: 8000,
       protocol: Protocol.TCP,
     });
 
