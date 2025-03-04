@@ -10,6 +10,9 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
     env:
       MONGODB_HOST: ${{ secrets.MONGODB_HOST }}
       MONGODB_PORT: ${{ secrets.MONGODB_PORT }}
