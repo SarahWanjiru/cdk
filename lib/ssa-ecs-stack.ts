@@ -96,7 +96,7 @@ export class SSAECSStack extends Stack {
       taskDefinition: this.taskDefinition,
       desiredCount: 1,
       assignPublicIp: true,
-      // circuitBreaker: { enable: true, rollback: true },
+      circuitBreaker: { enable: true, rollback: true },
     });
   }
 }
