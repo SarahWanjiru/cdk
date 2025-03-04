@@ -2,12 +2,12 @@ import { Stack, StackProps } from "aws-cdk-lib";
 import { IpAddresses, SubnetType, Vpc } from "aws-cdk-lib/aws-ec2";
 import { Construct } from "constructs";
 
-type NetworkStackProps = StackProps;
+type VPCStackProps = StackProps;
 
-export class SSANetworkStack extends Stack {
+export class SSAVPCStack extends Stack {
   public readonly vpc: Vpc;
 
-  constructor(scope: Construct, id: string, props: NetworkStackProps) {
+  constructor(scope: Construct, id: string, props: VPCStackProps) {
     super(scope, id, props);
 
     // Create VPC.

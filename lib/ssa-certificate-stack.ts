@@ -27,7 +27,7 @@ export class SSACertificateStack extends Stack {
           {
             certificateName: `ssa-${subdomain}-subdomain-certificate`,
             domainName: `${subdomain}.${props.domain}`,
-            validation: CertificateValidation.fromEmail(),
+            validation: CertificateValidation.fromDns(),
           }
         ),
       };
