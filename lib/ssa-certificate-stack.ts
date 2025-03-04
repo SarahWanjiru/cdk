@@ -21,12 +21,15 @@ export class SSACertificateStack extends Stack {
     props.subdomains.forEach((subdomain) => {
       this.certificates = {
         ...this.certificates,
-        [subdomain]: new Certificate(this, `SSA-${subdomain}-Certificate`, {
-          certificateName: `ssa-${subdomain}-subdomain-certificate`,
-          domainName: `${subdomain}.${props.domain}`,
-          // Email validation since CloudFlare manages DNS
-          validation: CertificateValidation.fromDns(),
-        }),
+        [subdomain]: new Certificate(
+          this,
+          `SSA-${subdomain.toUpperCase()}-Certificate`,
+          {
+            certificateName: `ssa-${subdomain}-subdomain-certificate`,
+            domainName: `${subdomain}.${props.domain}`,
+            validation: CertificateValidation.fromEmail(),
+          }
+        ),
       };
     });
   }
