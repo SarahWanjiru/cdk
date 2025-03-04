@@ -12,17 +12,14 @@ import {
 import {
   ApplicationLoadBalancer,
   ApplicationProtocol,
-  ListenerCertificate,
 } from "aws-cdk-lib/aws-elasticloadbalancingv2";
 import { PolicyStatement, Effect } from "aws-cdk-lib/aws-iam";
 import { Repository } from "aws-cdk-lib/aws-ecr";
 import { Vpc, SecurityGroup, Peer, Port } from "aws-cdk-lib/aws-ec2";
 import { RetentionDays } from "aws-cdk-lib/aws-logs";
-import { Certificate } from "aws-cdk-lib/aws-certificatemanager";
 
 interface ECSStackProps extends StackProps {
   vpc: Vpc;
-  certificate: Certificate;
   repository: Repository;
 }
 
@@ -135,11 +132,8 @@ export class SSAECSStack extends Stack {
     const listener = this.loadBalancer.addListener(
       "SSA-Core-ALB-PublicListener",
       {
-        port: 443,
-        protocol: ApplicationProtocol.HTTPS,
-        certificates: [
-          ListenerCertificate.fromCertificateManager(props.certificate),
-        ],
+        port: 80,
+        protocol: ApplicationProtocol.HTTP,
         open: true,
       }
     );
