@@ -3,7 +3,7 @@ import { RemovalPolicy, Stack, StackProps } from "aws-cdk-lib";
 import { Bucket } from "aws-cdk-lib/aws-s3";
 
 interface S3StackProps extends StackProps {
-  buckets: string[];
+  bucketNames: string[];
 }
 
 export class SSAS3Stack extends Stack {
@@ -12,19 +12,12 @@ export class SSAS3Stack extends Stack {
   constructor(scope: Construct, id: string, props: S3StackProps) {
     super(scope, id, props);
 
-    props.buckets.forEach((bucketName) => {
-      this.buckets = {
-        ...this.buckets,
-        [bucketName]: new Bucket(
-          this,
-          `SSA-Bucket-${bucketName.toUpperCase()}`,
-          {
-            bucketName,
-            removalPolicy: RemovalPolicy.DESTROY,
-            autoDeleteObjects: true,
-          }
-        ),
-      };
+    props.bucketNames.forEach((bucketName) => {
+      this.buckets[bucketName] = new Bucket(this, bucketName, {
+        bucketName,
+        removalPolicy: RemovalPolicy.DESTROY,
+        autoDeleteObjects: true,
+      });
     });
   }
 }

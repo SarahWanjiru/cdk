@@ -30,9 +30,9 @@ export class SSAECSStack extends Stack {
     // Create a Fargate task definition
     this.taskDefinition = new FargateTaskDefinition(
       this,
-      "SSA-Core-ECS-TaskDefinition",
+      `ssa-core-task-definition`,
       {
-        family: "ssa-core-task-definition",
+        family: `ssa-core-task-definition`,
         cpu: 256,
         memoryLimitMiB: 512,
       }
@@ -56,21 +56,27 @@ export class SSAECSStack extends Stack {
 
     // Add container to the task definition
     const container = this.taskDefinition.addContainer(
-      "SSA-Core-Fargate-Container",
+      `ssa-core-fargate-container`,
       {
-        containerName: "ssa-core-container",
+        containerName: `ssa-core-fargate-container`,
         image: ContainerImage.fromEcrRepository(props.repository, "latest"),
         memoryLimitMiB: 512,
         environment: {
-          MONGODB_HOST: this.node.tryGetContext("mongodb_host"),
-          MONGODB_PORT: this.node.tryGetContext("mongodb_port"),
-          MONGODB_USERNAME: this.node.tryGetContext("mongodb_username"),
-          MONGODB_PASSWORD: this.node.tryGetContext("mongodb_password"),
-          MONGODB_DATABASE: this.node.tryGetContext("mongodb_database"),
+          MONGODB_HOST: this.node.tryGetContext("mongodb_host") as string,
+          MONGODB_PORT: this.node.tryGetContext("mongodb_port") as string,
+          MONGODB_USERNAME: this.node.tryGetContext(
+            "mongodb_username"
+          ) as string,
+          MONGODB_PASSWORD: this.node.tryGetContext(
+            "mongodb_password"
+          ) as string,
+          MONGODB_DATABASE: this.node.tryGetContext(
+            "mongodb_database"
+          ) as string,
         },
         logging: LogDrivers.awsLogs({
           logRetention: RetentionDays.TWO_WEEKS,
-          streamPrefix: "ssa-core-fargate-container",
+          streamPrefix: `ssa-core-fargate-container`,
         }),
       }
     );
@@ -83,15 +89,15 @@ export class SSAECSStack extends Stack {
     });
 
     // Create an ECS cluster
-    this.cluster = new Cluster(this, "SSA-Core-ECS-Cluster", {
+    this.cluster = new Cluster(this, `ssa-core-ecs-cluster`, {
       vpc: props.vpc,
-      clusterName: "ssa-core-cluster",
+      clusterName: `ssa-core-cluster`,
       containerInsights: true,
     });
 
     // Create a Fargate service
-    this.service = new FargateService(this, "SSA-Core-ECS-Service", {
-      serviceName: "ssa-core-service",
+    this.service = new FargateService(this, `ssa-api-ecs-service`, {
+      serviceName: `ssa-api-service`,
       cluster: this.cluster,
       taskDefinition: this.taskDefinition,
       desiredCount: 1,

@@ -1,25 +1,39 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
-    "module": "commonjs",
+    // Language and Environment
+    "target": "esnext",
     "lib": [
-      "es2020",
+      "ESNext",
       "dom"
     ],
+    "experimentalDecorators": true,
+
+    // Modules
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "allowSyntheticDefaultImports": true,
+    "baseUrl": ".",
+
+    // Emit
     "declaration": true,
+    "inlineSourceMap": true,
+    "inlineSources": true,
+
+    // Type Checking - Strict Mode
     "strict": true,
     "noImplicitAny": true,
     "strictNullChecks": true,
     "noImplicitThis": true,
     "alwaysStrict": true,
+    "strictPropertyInitialization": false,
+
+    // Type Checking - Additional Checks
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": false,
-    "inlineSourceMap": true,
-    "inlineSources": true,
-    "experimentalDecorators": true,
-    "strictPropertyInitialization": false,
+
+    // Type Resolution
     "typeRoots": [
       "./node_modules/@types"
     ]

@@ -19,15 +19,11 @@ export class SSACertificateStack extends Stack {
     props.subdomains.forEach((subdomain) => {
       this.certificates = {
         ...this.certificates,
-        [subdomain]: new Certificate(
-          this,
-          `SSA-${subdomain.toUpperCase()}-Certificate`,
-          {
-            certificateName: `ssa-${subdomain}-subdomain-certificate`,
-            domainName: `${subdomain}.${props.domain}`,
-            validation: CertificateValidation.fromDns(),
-          }
-        ),
+        [subdomain]: new Certificate(this, subdomain, {
+          certificateName: `ssa-${subdomain}-subdomain-certificate`,
+          domainName: `${subdomain}.${props.domain}`,
+          validation: CertificateValidation.fromDns(),
+        }),
       };
     });
   }
