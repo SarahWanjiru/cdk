@@ -1,6 +1,10 @@
 name: Deploy AWS CDK
 
 on:
+  workflow_run:
+    workflows: ["Validate PR against AWS CDK"]
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
