@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 import "source-map-support/register";
 import { App } from "aws-cdk-lib";
+import { SubnetType } from "aws-cdk-lib/aws-ec2";
 
-import { SSACertificateStack } from "lib/ssa-dns-stack";
-import { SSAS3Stack } from "lib/ssa-s3-stack";
-import { SSAVPCStack } from "lib/ssa-vpc-stack";
-import { SSAECRStack } from "lib/ssa-ecr-stack";
-import { SSAECSStack } from "lib/ssa-core-ecs-stack";
-import { SSAALBStack } from "lib/ssa-alb-stack";
-import { SubnetType } from "node_modules/aws-cdk-lib/aws-ec2/lib/vpc";
+import { SSADNSStack } from "../lib/ssa-dns-stack";
+import { SSAS3Stack } from "../lib/ssa-s3-stack";
+import { SSAVPCStack } from "../lib/ssa-vpc-stack";
+import { SSAECRStack } from "../lib/ssa-ecr-stack";
+import { SSAECSStack } from "../lib/ssa-core-ecs-stack";
+import { SSAALBStack } from "../lib/ssa-alb-stack";
 
 // Create an instance of the app.
 const app = new App();
@@ -20,7 +20,7 @@ const env = {
 };
 
 // Create the certificate stack.
-const { certificates } = new SSACertificateStack(app, "SSA-Certificate-Stack", {
+const { certificates } = new SSADNSStack(app, "SSA-Certificate-Stack", {
   env,
   domain: "somasiriafrika.tech",
   subdomains: ["ai", "portal", "api", "app"],
