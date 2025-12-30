@@ -10,7 +10,7 @@ interface CertificateStackProps extends StackProps {
   subdomains: string[];
 }
 
-export class SSADNSStack extends Stack {
+export class DNSStack extends Stack {
   public certificates: Record<string, Certificate> = {};
 
   constructor(scope: Construct, id: string, props: CertificateStackProps) {
@@ -20,7 +20,7 @@ export class SSADNSStack extends Stack {
       this.certificates = {
         ...this.certificates,
         [subdomain]: new Certificate(this, subdomain, {
-          certificateName: `ssa-${subdomain}-subdomain-certificate`,
+          certificateName: `${subdomain}-subdomain-certificate`,
           domainName: `${subdomain}.${props.domain}`,
           validation: CertificateValidation.fromDns(),
         }),

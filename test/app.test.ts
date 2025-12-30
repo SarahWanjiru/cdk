@@ -1,13 +1,13 @@
 // import * as cdk from 'aws-cdk-lib';
 // import { Template } from 'aws-cdk-lib/assertions';
-// import * as SsaCdk from '../lib/ssa-cdk-stack';
+// import * as AppCdk from '../lib/app-stack';
 
 // example test. To run these tests, uncomment this file along with the
-// example resource in lib/ssa-cdk-stack.ts
+// example resource in lib/app-stack.ts
 test('SQS Queue Created', () => {
 //   const app = new cdk.App();
 //     // WHEN
-//   const stack = new SsaCdk.SsaCdkStack(app, 'MyTestStack');
+//   const stack = new AppCdk.AppStack(app, 'MyTestStack');
 //     // THEN
 //   const template = Template.fromStack(stack);
 

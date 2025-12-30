@@ -19,7 +19,7 @@ interface ECSStackProps extends StackProps {
   repository: Repository;
 }
 
-export class SSAECSStack extends Stack {
+export class ECSStack extends Stack {
   public readonly taskDefinition: TaskDefinition;
   public readonly cluster: Cluster;
   public readonly service: FargateService;
@@ -30,9 +30,9 @@ export class SSAECSStack extends Stack {
     // Create a Fargate task definition
     this.taskDefinition = new FargateTaskDefinition(
       this,
-      `ssa-api-task-definition`,
+      `core-task-definition`,
       {
-        family: `ssa-api-task-definition`,
+        family: `core-task-definition`,
         cpu: 256,
         memoryLimitMiB: 512,
       }
@@ -56,38 +56,48 @@ export class SSAECSStack extends Stack {
 
     // Add container to the task definition
     const container = this.taskDefinition.addContainer(
-      `ssa-api-fargate-container`,
+      `core-fargate-container`,
       {
-        containerName: `ssa-api-fargate-container`,
+        containerName: `core-fargate-container`,
         image: ContainerImage.fromEcrRepository(props.repository, "latest"),
         memoryLimitMiB: 512,
         environment: {
-          // MONGODB_HOST: this.node.tryGetContext("mongodb_host") as string,
+          MONGODB_HOST: this.node.tryGetContext("mongodb_host") as string,
+          MONGODB_PORT: this.node.tryGetContext("mongodb_port") as string,
+          MONGODB_USERNAME: this.node.tryGetContext(
+            "mongodb_username"
+          ) as string,
+          MONGODB_PASSWORD: this.node.tryGetContext(
+            "mongodb_password"
+          ) as string,
+          MONGODB_DATABASE: this.node.tryGetContext(
+            "mongodb_database"
+          ) as string,
         },
         logging: LogDrivers.awsLogs({
           logRetention: RetentionDays.TWO_WEEKS,
-          streamPrefix: `ssa-api-fargate-container`,
+          streamPrefix: `core-fargate-container`,
         }),
       }
     );
 
-    // NestJS typically uses port 3000
+    // FastAPI typically uses port 8000
     container.addPortMappings({
-      containerPort: 3000,
-      hostPort: 3000,
+      containerPort: 8000,
+      hostPort: 8000,
       protocol: Protocol.TCP,
     });
 
     // Create an ECS cluster
-    this.cluster = new Cluster(this, `ssa-api-ecs-cluster`, {
+    this.cluster = new Cluster(this, `core-ecs-cluster`, {
       vpc: props.vpc,
-      clusterName: `ssa-api-cluster`,
+      clusterName: `core-cluster`,
       containerInsights: true,
     });
 
     // Create a Fargate service
-    this.service = new FargateService(this, `ssa-api-ecs-service`, {
-      serviceName: `ssa-api-service`,
+    this.service = new FargateService(this, `api-ecs-service`, {
+      serviceName: `api-service`,
       cluster: this.cluster,
       taskDefinition: this.taskDefinition,
       desiredCount: 1,

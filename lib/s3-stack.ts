@@ -6,7 +6,7 @@ interface S3StackProps extends StackProps {
   bucketNames: string[];
 }
 
-export class SSAS3Stack extends Stack {
+export class S3Stack extends Stack {
   public buckets: Record<string, Bucket>;
 
   constructor(scope: Construct, id: string, props: S3StackProps) {

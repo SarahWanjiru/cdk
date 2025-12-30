@@ -6,7 +6,7 @@ interface ECRStackProps extends StackProps {
   repositoryNames: string[];
 }
 
-export class SSAECRStack extends Stack {
+export class ECRStack extends Stack {
   public readonly repositories: Record<string, Repository>;
 
   constructor(scope: Construct, id: string, props: ECRStackProps) {

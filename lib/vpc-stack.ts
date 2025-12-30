@@ -15,7 +15,7 @@ interface VPCStackProps extends StackProps {
   }[];
 }
 
-export class SSAVPCStack extends Stack {
+export class VPCStack extends Stack {
   public readonly vpcs: Record<string, Vpc>;
 
   constructor(scope: Construct, id: string, props: VPCStackProps) {

@@ -1,0 +1,11 @@
+// prettier.config.js, .prettierrc.js, prettier.config.mjs, or .prettierrc.mjs
+/**
+ * @see https://prettier.io/docs/en/configuration.html
+ * @type {import("prettier").Config}
+ */
+const config = {
+    trailingComma: "es5",
+    singleQuote: false,
+};
+export default config;
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoicHJldHRpZXIuY29uZmlnLm1qcyIsInNvdXJjZVJvb3QiOiIiLCJzb3VyY2VzIjpbInByZXR0aWVyLmNvbmZpZy5tdHMiXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQUEsOEVBQThFO0FBRTlFOzs7R0FHRztBQUNILE1BQU0sTUFBTSxHQUFHO0lBQ2IsYUFBYSxFQUFFLEtBQUs7SUFDcEIsV0FBVyxFQUFFLEtBQUs7Q0FDbkIsQ0FBQztBQUVGLGVBQWUsTUFBTSxDQUFDIiwic291cmNlc0NvbnRlbnQiOlsiLy8gcHJldHRpZXIuY29uZmlnLmpzLCAucHJldHRpZXJyYy5qcywgcHJldHRpZXIuY29uZmlnLm1qcywgb3IgLnByZXR0aWVycmMubWpzXG5cbi8qKlxuICogQHNlZSBodHRwczovL3ByZXR0aWVyLmlvL2RvY3MvZW4vY29uZmlndXJhdGlvbi5odG1sXG4gKiBAdHlwZSB7aW1wb3J0KFwicHJldHRpZXJcIikuQ29uZmlnfVxuICovXG5jb25zdCBjb25maWcgPSB7XG4gIHRyYWlsaW5nQ29tbWE6IFwiZXM1XCIsXG4gIHNpbmdsZVF1b3RlOiBmYWxzZSxcbn07XG5cbmV4cG9ydCBkZWZhdWx0IGNvbmZpZztcbiJdfQ==

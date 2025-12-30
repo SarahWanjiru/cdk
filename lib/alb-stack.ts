@@ -18,7 +18,7 @@ interface ALBStackProps extends StackProps {
   }[];
 }
 
-export class SSAALBStack extends Stack {
+export class ALBStack extends Stack {
   constructor(scope: Construct, id: string, props: ALBStackProps) {
     super(scope, id, props);
 
@@ -97,7 +97,7 @@ export class SSAALBStack extends Stack {
       new CfnOutput(this, `${name}-alb-url`, {
         value: loadBalancer.loadBalancerDnsName,
         description: `ALB DNS name to use as CNAME target in CloudFlare for ${name} endpoint`,
-        exportName: `ssa-${name}-endpoint`,
+        exportName: `${name}-endpoint`,
       });
     });
   }
